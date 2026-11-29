@@ -60,7 +60,11 @@ def sign_in():
 
 @app.route("/user_page")
 def user_page():
-    return render_template("user.html")
+    # if not signed in, redire3ct to sign in
+    if "username" in session.keys():
+        return render_template("user.html")
+    else:
+        return redirect("/")
 
 @app.route("/sign_out", methods=["POST"])
 def sign_out():
