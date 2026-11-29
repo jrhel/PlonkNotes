@@ -2,9 +2,9 @@ import sqlite3
 
 def verify_database():
     schema = [
-        "CREATE TABLE IF NOT EXISTS User (id INTEGER PRIMARY KEY, name TEXT UNIQUE, password_hash TEXT)",
+        "CREATE TABLE IF NOT EXISTS User (id INTEGER PRIMARY KEY, username TEXT UNIQUE, password_hash TEXT)",
     ]
-
+    
     database = get_connection()
     for table in schema:
         database.execute(table)    

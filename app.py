@@ -81,6 +81,53 @@ def user_page():
     else:
         return redirect("/")
 
+@app.route("/new_wine")
+def new_wine():
+    initial_varieties = [""]
+    initial_tags = [""]
+    return render_template("new_wine.html", varieties = initial_varieties, tags = initial_tags)
+
+@app.route("/create_wine", methods=["GET", "POST"])
+def create_wine():
+    this_producer = request.form["producer"]
+    this_appellation = request.form["appellation"]
+    this_country = request.form["country"]
+    this_main_region = request.form["main_region"]
+    
+    these_subregions = []
+    for region in request.form.getlist("subregion"):
+        these_subregions.append(region)
+    this_name = request.form["name"]
+
+    this_name = request.form["name"]
+
+    these_varieties = []
+    for variety in request.form.getlist("grape"):
+        these_varieties.append(variety)
+        
+    these_tags = []
+    for tag in request.form.getlist("type"):
+        these_tags.append(tag)
+
+    action = request.form.get("action")
+    if action == "Save":
+        # ! ! Save to database ! !
+
+
+        return redirect("/user_page")
+    elif action == "+ Add a variety":
+        these_varieties.append("")
+        # ! ! Change this to a redirect ! !
+        return render_template("new_wine.html", producer = this_producer, appellation = this_appellation, country = this_country, main_region = this_main_region, subregions = these_subregions, name = this_name, varieties = these_varieties, tags = these_tags)
+    elif action == "+ Add a type or other tag":
+        these_tags.append("")
+        # ! ! Change this to a redirect ! !
+        return render_template("new_wine.html", producer = this_producer, appellation = this_appellation, country = this_country, main_region = this_main_region, subregions = these_subregions, name = this_name, varieties = these_varieties, tags = these_tags)
+    else:        
+        these_subregions.append("")
+        # ! ! Change this to a redirect ! !
+        return render_template("new_wine.html", producer = this_producer, appellation = this_appellation, country = this_country, main_region = this_main_region, subregions = these_subregions, name = this_name, varieties = these_varieties, tags = these_tags)
+
 # The session is cleared of any user related information, and the user is redirected to the log in page.
 @app.route("/sign_out", methods=["POST"])
 def sign_out():
