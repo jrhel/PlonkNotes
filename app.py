@@ -6,6 +6,7 @@ from flask import request
 import config
 import db_connection_handler
 import user
+import wine
 
 app = Flask(__name__)
 db_connection_handler.verify_database()
@@ -112,6 +113,7 @@ def create_wine():
     action = request.form.get("action")
     if action == "Save":
         # ! ! Save to database ! !
+        wine.create_wine(this_producer, this_appellation, this_country, this_main_region, these_subregions, this_name, these_varieties, these_tags)
 
 
         return redirect("/user_page")
