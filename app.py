@@ -11,6 +11,7 @@ app = Flask(__name__)
 db_connection_handler.verify_database()
 app.secret_key = config.get_session_key()
 
+# The user is rediredted to their user page, if they already are logged in. Otherwise, they are rendered the front/log in page.
 @app.route("/")
 def index():
     if "username" in session.keys():
@@ -19,11 +20,19 @@ def index():
         potential_error_message = session.pop("message", None)
         return render_template("index.html", message = potential_error_message)
 
+# The user is rendered the sign up page.
+# If there is an error message, it is popped from the session and passed to the sign up page.
 @app.route("/sign_up")
 def sign_up():
     potential_error_message = session.pop("message", None)
     return render_template("sign_up.html", message = potential_error_message)
 
+# The function ensures that that the usered entered the information correctly on the sign up page, i.e. that:
+# - The user did not submit an empty username or password,
+# - Both passwords match,
+# - The username is not already taken.
+# In such cases, an appropriate error message is set, and the user is redirected back to the sifn up page.
+# If the user submitted valid information, an account is created for the user and they are redirected to their own user page.
 @app.route("/create_account", methods=["POST"])
 def create_account():
     username = request.form["username"]
@@ -38,14 +47,20 @@ def create_account():
         session["message"] = error_message
         return redirect("/sign_up")
     elif user.check_available_username(username):
-        user.create_user(username, password1)
-        session["username"] = username
-        return redirect("/user_page")
+        if user.create_user(username, password1):
+            session["username"] = username
+            return redirect("/user_page")
+        else:
+            error_message = "Failed to create account!"
+            session["message"] = error_message
+            return redirect("/sign_up")
     else:
         error_message = f"The username {username} is not available. Please, try another one!"
         session["message"] = error_message
         return redirect("/sign_up")
 
+# The function checks that the user entered a valid username and corresponding password.
+# If so, the user is redirectd to their own user page. Otehrwise, they are redirected back to the log in page.
 @app.route("/sign_in", methods=["POST"])
 def sign_in():
     username = request.form["username"]
@@ -66,6 +81,7 @@ def user_page():
     else:
         return redirect("/")
 
+# The session is cleared of any user related information, and the user is redirected to the log in page.
 @app.route("/sign_out", methods=["POST"])
 def sign_out():
     session.clear()
